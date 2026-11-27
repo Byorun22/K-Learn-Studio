@@ -4,11 +4,13 @@ Dieser Ordner ist die fertige Web-Version. Es sind keine Installation, kein npm-
 
 ## Hochladen und einschalten
 
-1. Ein GitHub-Repository für die verschlüsselte Fassung anlegen. Wenn die Bücher schon im Klartext in einem öffentlichen Repository lagen, verwende ein neues sauberes Repository und schalte die alte Pages-Site ab. Entferne auch den Zugriff auf das alte öffentliche Repository, soweit möglich. Bereits heruntergeladene Kopien und Forks bleiben davon unberührt.
-2. Den **Inhalt dieses Ordners** in das Hauptverzeichnis des Repositorys kopieren. Dort muss `index.html` direkt liegen; nicht das ZIP hochladen und nicht noch einen zusätzlichen Ordner dazwischenlegen.
-3. Die ganzen Ordner `Tresor` und `browser-pron`, die Icons, `sw.js`, `book-assets.json`, `manifest.webmanifest` und `.nojekyll` mitnehmen. Nur den Inhalt des verschlüsselten Upload-Pakets veröffentlichen. Die lokale Datei `.Web-Passwort.txt` gehört niemals in Git. Groß-/Kleinschreibung beibehalten.
-4. Unter **Settings → Pages → Build and deployment → Source** die Option **Deploy from a branch** wählen. Branch **main**, Ordner **/(root)**, dann **Save**.
-5. Die danach angezeigte **HTTPS-Adresse** öffnen, meist `https://DEINNAME.github.io/DEINREPOSITORY/`. Falls auswählbar, **Enforce HTTPS** aktivieren. Die Veröffentlichung kann einige Minuten dauern.
+Die Web-App ist unter [byorun22.github.io/K-Learn-Studio](https://byorun22.github.io/K-Learn-Studio/) erreichbar. GitHub Pages ist unter **Settings → Pages → Build and deployment → Source** auf **GitHub Actions** eingestellt.
+
+1. Das verschlüsselte Upload-Paket entpacken und die Web-Dateien in den vorhandenen Ordner `GitHub-Upload/` auf `main` übernehmen. Die Startdatei muss unter `GitHub-Upload/index.html` liegen.
+2. Die Ordner `Tresor`, `browser-pron` und `icons` vollständig übernehmen. Dateien wie `sw.js`, `book-assets.json`, `manifest.webmanifest` und `version.json` gehören ebenfalls in das Paket. Groß-/Kleinschreibung beibehalten. Die lokale Datei `.Web-Passwort.txt` gehört niemals in Git.
+3. Die Änderungen auf `main` speichern oder pushen. Der [Pages-Workflow](../.github/workflows/static.yml) veröffentlicht den Inhalt von `GitHub-Upload/` automatisch. Unter [Actions](https://github.com/Byorun22/K-Learn-Studio/actions/workflows/static.yml) siehst du den Status und kannst die Veröffentlichung bei Bedarf mit **Run workflow** manuell starten.
+
+Wenn die Bücher schon im Klartext in einem öffentlichen Repository lagen, verwende ein neues sauberes Repository und schalte die alte Pages-Site ab. Entferne auch den Zugriff auf das alte öffentliche Repository, soweit möglich. Bereits heruntergeladene Kopien und Forks bleiben davon unberührt.
 
 Wegen der über 650 Buchdateien ist **GitHub Desktop oder Git** für den Upload am einfachsten. GitHubs Browser-Upload erlaubt höchstens 100 Dateien pro Vorgang. Bei Browser-Uploads daher in mehreren Gruppen arbeiten und die Ordnerstruktur erhalten. Die ZIP-Datei dient zum Transport: vor dem Upload entpacken.
 
@@ -61,7 +63,7 @@ Den Ordner `browser-pron` vollständig mit hochladen. Das etwa 71 MB große Mode
 
 ## Aktualisieren
 
-Den aktualisierten Inhalt dieses Upload-Ordners erneut in dasselbe Repository übernehmen. Die Web-App prüft beim Öffnen auf Updates. Unter **Web-App & Offline** kann eine bereitliegende neue Version bewusst geladen werden. Eine laufende Runde wird vorher gespeichert. Ein Neubau erzeugt einen neuen Tresor-Ordner. Ersetze den vorherigen Tresor beim Upload vollständig, und speichere die Bücher in der App bei Bedarf erneut offline. Das Passwort bleibt bei Neubauten gleich, solange die lokale Passwortdatei unverändert bleibt.
+Die aktualisierten Web-Dateien erneut unter `GitHub-Upload/` übernehmen und auf `main` pushen. Die Web-App prüft beim Öffnen auf Updates. Unter **Web-App & Offline** kann eine bereitliegende neue Version bewusst geladen werden. Eine laufende Runde wird vorher gespeichert. Ein Neubau erzeugt einen neuen Tresor-Ordner. Ersetze den vorherigen Tresor beim Upload vollständig, und speichere die Bücher in der App bei Bedarf erneut offline. Das Passwort bleibt bei Neubauten gleich, solange die lokale Passwortdatei unverändert bleibt.
 
 Im Mac-Arbeitsordner erzeugt `python3 Aktualisieren.py` sowohl die lokale App als auch diesen Web-Upload erneut. Diese Anweisung gilt für den Arbeitsordner auf dem Mac, nicht für GitHub Pages.
 
