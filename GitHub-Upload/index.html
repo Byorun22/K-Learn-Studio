@@ -1,0 +1,257 @@
+<!doctype html><html lang="de" class="vault-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hangul Pause · Entsperren</title><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><meta name="theme-color" content="#132d32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Hangul Pause"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="./icons/icon-192.png"><style id="vault-style">:root.vault-locked { font: 17px/1.55 system-ui, sans-serif; color: #eaf4f0; background: #132d32; }
+.vault-locked body { margin: 0; }
+#vault-gate { min-height: 100dvh; display: grid; align-items: center; justify-items: center; padding: 24px; box-sizing: border-box; }
+#vault-form { width: min(100%, 420px); }
+#vault-form h1 { font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.05; margin: 0 0 20px; }
+#vault-form label { display: block; font-weight: 650; }
+#vault-form input[type=password], #vault-form button { box-sizing: border-box; border-radius: 8px; padding: 12px 14px; font: inherit; }
+#vault-password { width: 100%; margin: 6px 0 18px; border: 1px solid #93b0aa; }
+#vault-remember { accent-color: #a9e7ce; width: 1em; height: 1em; vertical-align: middle; }
+#vault-remember-note { font-size: .9rem; color: #bbd2cc; margin-top: 4px; }
+#vault-form button { border: 0; background: #a9e7ce; color: #132d32; font-weight: 700; cursor: pointer; }
+#vault-form button:disabled { opacity: .6; }
+#vault-status { color: #ffd89d; }
+
+#vault-update { color: #eaf4f0; background: transparent; padding-inline: 0; text-decoration: underline; }
+
+#vault-update-success {
+  position: fixed;
+  z-index: 10000;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #12633e;
+  color: #fff;
+  font: 650 15px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#vault-update-success:empty { visibility: hidden; }
+</style></head><body><main id="vault-gate"><form id="vault-form"><h1>Hangul Pause</h1><label for="vault-password">Passwort für dein Lernstudio</label><input id="vault-password" type="password" autocomplete="current-password" required><label><input id="vault-remember" type="checkbox" autocomplete="off" aria-describedby="vault-remember-note"> Auf diesem Gerät merken</label><p id="vault-remember-note">Speichert den Schlüssel in diesem Browser oder dieser installierten Web-App. Nur auf persönlichen Geräten aktivieren.</p><button disabled>Lernstudio entsperren</button><p id="vault-status" role="status"></p><button type="button" id="vault-update">Nach Updates suchen</button><noscript>Aktiviere JavaScript, um dein Lernstudio zu entsperren.</noscript></form></main><script type="application/json" id="vault-config">{"salt": "5c1cb27831e42160d1b5b5cc722ad6b3", "iterations": 600000, "directory": "Tresor/f1d75c86c8cf70130ed1633b/", "payload": "Tresor/f1d75c86c8cf70130ed1633b/lernprogramm.enc"}</script><script>(() => {
+  'use strict';
+
+  const config = JSON.parse(document.getElementById('vault-config').textContent);
+  const form = document.getElementById('vault-form');
+  const password = document.getElementById('vault-password');
+  const remember = document.getElementById('vault-remember');
+  const status = document.getElementById('vault-status');
+  const submit = form.querySelector('button');
+  const update = document.getElementById('vault-update');
+  const base = new URL('./', location.href);
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const salt = Uint8Array.from(config.salt.match(/../g), byte => parseInt(byte, 16));
+  let sessionKey;
+  let pendingPayload;
+
+  const updateReceiptKey = 'hangul-pause:update:' + base.pathname;
+  let successNotice;
+  let activatingUpdate = false;
+
+  function activateUpdate(worker) {
+    if (activatingUpdate) return;
+    activatingUpdate = true;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      try {
+        sessionStorage.setItem(updateReceiptKey, config.payload);
+      } catch {
+        // Update and reload still work if browser storage is unavailable.
+      }
+      location.reload();
+    }, { once: true });
+    worker.postMessage({ type: 'SKIP_WAITING' });
+  }
+
+  function showUpdateReceipt() {
+    let previousPayload;
+    try {
+      previousPayload = sessionStorage.getItem(updateReceiptKey);
+      sessionStorage.removeItem(updateReceiptKey);
+    } catch {
+      return;
+    }
+    if (!previousPayload || previousPayload === config.payload) return;
+    successNotice = document.createElement('div');
+    successNotice.id = 'vault-update-success';
+    successNotice.setAttribute('role', 'status');
+    document.body.appendChild(successNotice);
+    window.requestAnimationFrame(() => {
+      successNotice.textContent = 'Update erfolgreich';
+    });
+    window.setTimeout(() => successNotice.remove(), 7000);
+  }
+
+  async function deviceKey(mode, operation) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('hangul-pause-entsperrung', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('keys');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Der Gerätespeicher ist gesperrt.'));
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('keys', mode);
+        const request = operation(tx.objectStore('keys'), base.pathname);
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = tx.onerror = () => reject(tx.error || request.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function deriveKey(value) {
+    const material = await crypto.subtle.importKey(
+      'raw', encoder.encode(value), 'PBKDF2', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: config.iterations, hash: 'SHA-256' },
+      material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+  }
+
+  async function readCiphertext(path, signal) {
+    const response = await fetch(new URL(path, base), { cache: 'no-store', signal });
+    if (!response.ok) throw new Error('Die verschlüsselte Datei ist offline noch nicht gespeichert oder fehlt im Upload.');
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  function decrypt(key, path, bytes) {
+    return crypto.subtle.decrypt({
+      name: 'AES-GCM', iv: bytes.slice(0, 12),
+      additionalData: encoder.encode(path), tagLength: 128
+    }, key, bytes.subarray(12));
+  }
+
+  async function readPayload(key) {
+    pendingPayload ||= readCiphertext(config.payload).catch(error => {
+      pendingPayload = null;
+      throw error;
+    });
+    return decoder.decode(await decrypt(key, config.payload, await pendingPayload));
+  }
+
+  function startApp(html, key) {
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const scripts = Array.from(parsed.querySelectorAll('script'));
+    for (const script of scripts) script.remove();
+    sessionKey = key;
+    pendingPayload = null;
+    window.HangulVault = Object.freeze({
+      activateUpdate,
+      async read(logicalPath, { signal } = {}) {
+        const path = config.directory + logicalPath + '.enc';
+        return decrypt(sessionKey, path, await readCiphertext(path, signal));
+      },
+      async lock() {
+        await deviceKey('readwrite', (store, id) => store.delete(id));
+        sessionKey = null;
+        location.reload();
+      }
+    });
+    document.documentElement.classList.remove('vault-locked');
+    document.head.append(...Array.from(parsed.head.querySelectorAll('style')));
+    const notice = successNotice?.isConnected ? [successNotice] : [];
+    document.body.replaceChildren(...Array.from(parsed.body.childNodes), ...notice);
+    for (const source of scripts) {
+      const script = document.createElement('script');
+      script.textContent = source.textContent;
+      document.body.append(script);
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    status.textContent = 'Lernstudio wird entsperrt …';
+    try {
+      const key = await deriveKey(password.value);
+      const html = await readPayload(key);
+      password.value = '';
+      let rememberFailed = false;
+      if (remember.checked) {
+        try {
+          await deviceKey('readwrite', (store, id) => store.put(key, id));
+        } catch {
+          rememberFailed = true;
+        }
+      } else {
+        // A previous opt-in may belong to an older release or password.
+        await deviceKey('readwrite', (store, id) => store.delete(id)).catch(() => {});
+      }
+      startApp(html, key);
+      if (rememberFailed) window.setTimeout(() => toast('In diesem Browser konnte der Schlüssel nicht gespeichert werden. Diese Sitzung ist entsperrt.'), 0);
+    } catch (error) {
+      status.textContent = error.name === 'OperationError'
+        ? 'Passwort falsch oder Paket beschädigt. Prüfe dein Passwort.'
+        : error.message;
+      password.select();
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  async function restore() {
+    // Set the initial value even if the browser restored form fields after a reload.
+    remember.checked = false;
+    if (!window.isSecureContext || !window.crypto?.subtle) {
+      status.textContent = 'Öffne die GitHub-Pages-Adresse über HTTPS.';
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const key = await deviceKey('readonly', (store, id) => store.get(id)).catch(() => null);
+      if (key) {
+        const html = await readPayload(key);
+        startApp(html, key);
+      }
+    } catch (error) {
+      if (error.name === 'OperationError') {
+        await deviceKey('readwrite', (store, id) => store.delete(id)).catch(() => {});
+        status.textContent = 'Bitte gib das aktuelle Passwort ein.';
+      } else {
+        status.textContent = error.message;
+      }
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  // The update check is available even before the user enters a password.
+  if (window.isSecureContext && navigator.serviceWorker) {
+    const registration = navigator.serviceWorker.register(new URL('sw.js', base), { updateViaCache: 'none' });
+    registration.catch(() => {});
+    update.addEventListener('click', async () => {
+      update.disabled = true;
+      try {
+        const worker = await registration;
+        await worker.update();
+        const installing = worker.installing;
+        if (installing && !['installed', 'redundant'].includes(installing.state)) {
+          await new Promise(resolve => {
+            installing.addEventListener('statechange', () => {
+              if (['installed', 'activated', 'redundant'].includes(installing.state)) resolve();
+            });
+          });
+        }
+        if (worker.waiting) {
+          activateUpdate(worker.waiting);
+        } else {
+          status.textContent = 'Keine neue Version verfügbar.';
+        }
+      } catch {
+        status.textContent = 'Die Update-Prüfung braucht eine Internetverbindung.';
+      } finally {
+        update.disabled = false;
+      }
+    });
+  } else {
+    update.hidden = true;
+  }
+  showUpdateReceipt();
+  void restore();
+})();
+</script></body></html>

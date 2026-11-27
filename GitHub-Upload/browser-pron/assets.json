@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "model": "ZIPA-small-crctc-500k-int8",
+  "modelSha256": "d0e28b68164e8b1fbd6105100c01798828aa0855000ce9bbbd1a2cec233adf13",
+  "ortVersion": "1.31.1",
+  "files": [
+    {
+      "path": "ATTRIBUTION.txt",
+      "size": 1053,
+      "sha256": "bfcb70464c4526560b1344d6af9919819579e0d0d0696b8f377237c66c6bd2a0"
+    },
+    {
+      "path": "LICENSE-ONNX-Runtime.txt",
+      "size": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "path": "LICENSE-Pronunciada.txt",
+      "size": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "README-ZIPA.md",
+      "size": 245,
+      "sha256": "99e31596513f1bb82d3f0cf51ae548971bd4594a9bf06d2c3040413f5ba85bcc"
+    },
+    {
+      "path": "ThirdPartyNotices-ONNX-Runtime.txt",
+      "size": 334795,
+      "sha256": "d8696258afcf9df7827a5e01d6b6d55ee9b461b4e82020f5f48242deb9cc2270"
+    },
+    {
+      "path": "demo-ko.mp3",
+      "size": 28772,
+      "sha256": "85e79871179283da7c49b5c32acad19267bb40baa228e79490c03b40cafd22e5"
+    },
+    {
+      "path": "model/zipa-int8-1.bin",
+      "size": 18874368,
+      "sha256": "5ba8fe7f745782c95b20f0bb725583ddb216f531b019c5da356fba201c5785a2"
+    },
+    {
+      "path": "model/zipa-int8-2.bin",
+      "size": 18874368,
+      "sha256": "eab0752c1f69f2cc4c106ad050648bbd9e3c94ccea289cf4cb1bd4c31421fabf"
+    },
+    {
+      "path": "model/zipa-int8-3.bin",
+      "size": 18874368,
+      "sha256": "b59bf862525b889ade1c1265cb045a9b0d281b32938bd61fa69da862f2993a0e"
+    },
+    {
+      "path": "model/zipa-int8-4.bin",
+      "size": 14054568,
+      "sha256": "f99ca0b0781d83956fa570a2ce4cf9c1bc8f3348f057522e16900a47a15b1564"
+    },
+    {
+      "path": "phonetic-core.js",
+      "size": 8466,
+      "sha256": "1f86aa7ac33454931d5954f7c7a973ce658ea77841bc1dabc204f15b68911058"
+    },
+    {
+      "path": "tokens.txt",
+      "size": 769,
+      "sha256": "f8e042a0c9130532b22d03ec7cae2f75a23fbec70c450c31a8efb51787b2b8fe"
+    },
+    {
+      "path": "vendor/ort-wasm-simd-threaded.mjs",
+      "size": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    {
+      "path": "vendor/ort-wasm-simd-threaded.wasm",
+      "size": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    {
+      "path": "vendor/ort.wasm.min.js",
+      "size": 53796,
+      "sha256": "b8a78c408c40da65fdc8ba0846f7b2948e92a4c6d6b23cc8e4165e428ad95443"
+    },
+    {
+      "path": "worker.js",
+      "size": 4380,
+      "sha256": "ff6920582984c966353494843db85b915fd0caa7a78d2edc04a80cc8c0e539a8"
+    }
+  ],
+  "modelParts": [
+    "model/zipa-int8-1.bin",
+    "model/zipa-int8-2.bin",
+    "model/zipa-int8-3.bin",
+    "model/zipa-int8-4.bin"
+  ],
+  "sampleRate": 16000,
+  "maxSeconds": 8,
+  "demoTarget": "bp123",
+  "version": "ee1129010ddfd299"
+}

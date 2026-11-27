@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Indexierung wird durch das noindex-Meta-Tag in index.html verhindert.

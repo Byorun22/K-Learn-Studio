@@ -1,0 +1,8 @@
+.DS_Store
+*.zip
+.Web-Passwort.txt
+.Web-Salz
+.runtime/
+.cache/
+.venv/
+*Fortschritt*.json

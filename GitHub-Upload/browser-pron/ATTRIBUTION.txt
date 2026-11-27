@@ -1,0 +1,23 @@
+Browser-Ausspracheprototyp
+
+ZIPA ONNX-Modell: AnySpeech / lingjzhu ZIPA, CC BY 4.0
+https://huggingface.co/anyspeech/zipa-small-crctc-500k
+https://github.com/lingjzhu/zipa
+Lizenz: https://creativecommons.org/licenses/by/4.0/
+Modell INT8 unverändert, nur in Download-Teile aufgeteilt.
+SHA-256: d0e28b68164e8b1fbd6105100c01798828aa0855000ce9bbbd1a2cec233adf13
+
+Koreanische Lautreferenzen: aus Pronunciada 1.1.0 KoG2P exportiert, Apache-2.0.
+https://github.com/moglearn/pronunciada
+Die vollständige kalibrierte Pronunciada-Bewertung wurde NICHT portiert.
+
+ONNX Runtime Web 1.31.1: Microsoft, MIT.
+https://github.com/microsoft/onnxruntime
+
+Demoaufnahme: FLEURS, CC BY 4.0, koreanische Muttersprachaufnahme.
+https://raw.githubusercontent.com/moglearn/pronunciada/main/site/samples/ko-native.mp3
+https://creativecommons.org/licenses/by/4.0/
+Keine fachliche Bewertung von Lernenden mit dieser Aufnahme verbunden.
+
+Anpassungen: JavaScript-Audiovorverarbeitung, CTC-Lautzuordnung und experimentelle
+Benutzeroberfläche für Hangul Pause. Keine Cloud-Bewertung.
