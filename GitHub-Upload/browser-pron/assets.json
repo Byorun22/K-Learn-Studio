@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "ATTRIBUTION.txt",
-      "size": 1053,
-      "sha256": "bfcb70464c4526560b1344d6af9919819579e0d0d0696b8f377237c66c6bd2a0"
+      "size": 1055,
+      "sha256": "a0e88623f2a645aab0ab811028c08bf5100b26f109a3acf73a80856376d2a40f"
     },
     {
       "path": "LICENSE-ONNX-Runtime.txt",
@@ -56,8 +56,8 @@
     },
     {
       "path": "phonetic-core.js",
-      "size": 8466,
-      "sha256": "1f86aa7ac33454931d5954f7c7a973ce658ea77841bc1dabc204f15b68911058"
+      "size": 8468,
+      "sha256": "9b2780b89b8d3865f5b285f1f8ec5da33e4d70472ec03a8de14753bfa073383f"
     },
     {
       "path": "tokens.txt",
@@ -94,5 +94,5 @@
   "sampleRate": 16000,
   "maxSeconds": 8,
   "demoTarget": "bp123",
-  "version": "ee1129010ddfd299"
+  "version": "afd3a57f423fd80d"
 }

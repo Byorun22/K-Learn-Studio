@@ -20,4 +20,4 @@ https://creativecommons.org/licenses/by/4.0/
 Keine fachliche Bewertung von Lernenden mit dieser Aufnahme verbunden.
 
 Anpassungen: JavaScript-Audiovorverarbeitung, CTC-Lautzuordnung und experimentelle
-Benutzeroberfläche für Hangul Pause. Keine Cloud-Bewertung.
+Benutzeroberfläche für K-Learn-Studio. Keine Cloud-Bewertung.

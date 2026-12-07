@@ -1,4 +1,4 @@
-<!doctype html><html lang="de" class="vault-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hangul Pause · Entsperren</title><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><meta name="theme-color" content="#132d32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Hangul Pause"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="./icons/icon-192.png"><style id="vault-style">:root.vault-locked { font: 17px/1.55 system-ui, sans-serif; color: #eaf4f0; background: #132d32; }
+<!doctype html><html lang="de" class="vault-locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>K-Learn-Studio · Entsperren</title><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><meta name="theme-color" content="#132d32"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="K-Learn-Studio"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="./icons/icon-192.png"><style id="vault-style">:root.vault-locked { font: 17px/1.55 system-ui, sans-serif; color: #eaf4f0; background: #132d32; }
 .vault-locked body { margin: 0; }
 #vault-gate { min-height: 100dvh; display: grid; align-items: center; justify-items: center; padding: 24px; box-sizing: border-box; }
 #vault-form { width: min(100%, 420px); }
@@ -29,7 +29,7 @@
   pointer-events: none;
 }
 #vault-update-success:empty { visibility: hidden; }
-</style></head><body><main id="vault-gate"><form id="vault-form"><h1>Hangul Pause</h1><label for="vault-password">Passwort für dein Lernstudio</label><input id="vault-password" type="password" autocomplete="current-password" required><label><input id="vault-remember" type="checkbox" autocomplete="off" aria-describedby="vault-remember-note"> Auf diesem Gerät merken</label><p id="vault-remember-note">Speichert den Schlüssel in diesem Browser oder dieser installierten Web-App. Nur auf persönlichen Geräten aktivieren.</p><button disabled>Lernstudio entsperren</button><p id="vault-status" role="status"></p><button type="button" id="vault-update">Nach Updates suchen</button><noscript>Aktiviere JavaScript, um dein Lernstudio zu entsperren.</noscript></form></main><script type="application/json" id="vault-config">{"salt": "5c1cb27831e42160d1b5b5cc722ad6b3", "iterations": 600000, "directory": "Tresor/f1d75c86c8cf70130ed1633b/", "payload": "Tresor/f1d75c86c8cf70130ed1633b/lernprogramm.enc"}</script><script>(() => {
+</style></head><body><main id="vault-gate"><form id="vault-form"><h1>K-Learn-Studio</h1><label for="vault-password">Passwort für dein Lernstudio</label><input id="vault-password" type="password" autocomplete="current-password" required><label><input id="vault-remember" type="checkbox" autocomplete="off" aria-describedby="vault-remember-note"> Auf diesem Gerät merken</label><p id="vault-remember-note">Speichert den Schlüssel in diesem Browser oder dieser installierten Web-App. Nur auf persönlichen Geräten aktivieren.</p><button disabled>Lernstudio entsperren</button><p id="vault-status" role="status"></p><button type="button" id="vault-update">Nach Updates suchen</button><noscript>Aktiviere JavaScript, um dein Lernstudio zu entsperren.</noscript></form></main><script type="application/json" id="vault-config">{"salt": "5c1cb27831e42160d1b5b5cc722ad6b3", "iterations": 600000, "directory": "Tresor/fed628745c7cfc78b991aab2/", "payload": "Tresor/fed628745c7cfc78b991aab2/lernprogramm-cb5da48e8b43.enc"}</script><script>(() => {
   'use strict';
 
   const config = JSON.parse(document.getElementById('vault-config').textContent);
@@ -144,6 +144,10 @@
       activateUpdate,
       async read(logicalPath, { signal } = {}) {
         const path = config.directory + logicalPath + '.enc';
+        return decrypt(sessionKey, path, await readCiphertext(path, signal));
+      },
+      async readFile(path, { signal } = {}) {
+        if (!/^Tresor\/stimmen-[0-9a-f]+\/[a-z0-9-]+\/[0-9a-f]+\.mp3\.enc$/.test(path)) throw new Error('Ungültiger Audiopfad.');
         return decrypt(sessionKey, path, await readCiphertext(path, signal));
       },
       async lock() {

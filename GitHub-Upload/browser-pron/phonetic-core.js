@@ -1,4 +1,4 @@
-/* Hangul Pause experimental DSP + CTC alignment. Not the calibrated Pronunciada scorer. */
+/* K-Learn-Studio experimental DSP + CTC alignment. Not the calibrated Pronunciada scorer. */
 (function(root){
 'use strict';
 const EPS=Math.pow(2,-23),NFFT=512,FRAME=400,SHIFT=160,BINS=80;

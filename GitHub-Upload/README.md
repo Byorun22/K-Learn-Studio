@@ -1,4 +1,4 @@
-# Hangul Pause – GitHub Pages und iPad
+# K-Learn-Studio – GitHub Pages und iPad
 
 Dieser Ordner ist die fertige Web-Version. Es sind keine Installation, kein npm-Build und kein Python-Server für GitHub Pages nötig.
 
@@ -63,7 +63,7 @@ Den Ordner `browser-pron` vollständig mit hochladen. Das etwa 71 MB große Mode
 
 ## Aktualisieren
 
-Die aktualisierten Web-Dateien erneut unter `GitHub-Upload/` übernehmen und auf `main` pushen. Die Web-App prüft beim Öffnen auf Updates. Unter **Web-App & Offline** kann eine bereitliegende neue Version bewusst geladen werden. Eine laufende Runde wird vorher gespeichert. Ein Neubau erzeugt einen neuen Tresor-Ordner. Ersetze den vorherigen Tresor beim Upload vollständig, und speichere die Bücher in der App bei Bedarf erneut offline. Das Passwort bleibt bei Neubauten gleich, solange die lokale Passwortdatei unverändert bleibt.
+Die aktualisierten Web-Dateien erneut unter `GitHub-Upload/` übernehmen und auf `main` pushen. Die Web-App prüft beim Öffnen auf Updates. Unter **Web-App & Offline** kann eine bereitliegende neue Version bewusst geladen werden. Eine laufende Runde wird vorher gespeichert. Bücher und Vorlese-Aufnahmen liegen in festen, verschlüsselten Tresor-Ordnern und bleiben bei einem Neubau unverändert; nur die Programmdatei ändert sich. Ersetze `GitHub-Upload/` trotzdem immer vollständig. Neu offline speichern ist nur nötig, wenn sich Bücher oder Passwort geändert haben. Das Passwort bleibt bei Neubauten gleich, solange die lokale Passwortdatei unverändert bleibt.
 
 Im Mac-Arbeitsordner erzeugt `python3 Aktualisieren.py` sowohl die lokale App als auch diesen Web-Upload erneut. Diese Anweisung gilt für den Arbeitsordner auf dem Mac, nicht für GitHub Pages.
 
