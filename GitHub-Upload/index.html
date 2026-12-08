@@ -2,7 +2,7 @@
 .vault-locked body { margin: 0; }
 #vault-gate { min-height: 100dvh; display: grid; align-items: center; justify-items: center; padding: 24px; box-sizing: border-box; }
 #vault-form { width: min(100%, 420px); }
-#vault-form h1 { font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.05; margin: 0 0 20px; }
+#vault-form h1 { font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.05; margin: 0 0 20px; white-space: nowrap; }
 #vault-form label { display: block; font-weight: 650; }
 #vault-form input[type=password], #vault-form button { box-sizing: border-box; border-radius: 8px; padding: 12px 14px; font: inherit; }
 #vault-password { width: 100%; margin: 6px 0 18px; border: 1px solid #93b0aa; }
@@ -12,7 +12,7 @@
 #vault-form button:disabled { opacity: .6; }
 #vault-status { color: #ffd89d; }
 
-#vault-update { color: #eaf4f0; background: transparent; padding-inline: 0; text-decoration: underline; }
+#vault-form #vault-update { display: block; margin-top: 6px; color: #bbd2cc; background: transparent; padding-inline: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 #vault-update-success {
   position: fixed;
@@ -29,7 +29,7 @@
   pointer-events: none;
 }
 #vault-update-success:empty { visibility: hidden; }
-</style></head><body><main id="vault-gate"><form id="vault-form"><h1>K-Learn-Studio</h1><label for="vault-password">Passwort für dein Lernstudio</label><input id="vault-password" type="password" autocomplete="current-password" required><label><input id="vault-remember" type="checkbox" autocomplete="off" aria-describedby="vault-remember-note"> Auf diesem Gerät merken</label><p id="vault-remember-note">Speichert den Schlüssel in diesem Browser oder dieser installierten Web-App. Nur auf persönlichen Geräten aktivieren.</p><button disabled>Lernstudio entsperren</button><p id="vault-status" role="status"></p><button type="button" id="vault-update">Nach Updates suchen</button><noscript>Aktiviere JavaScript, um dein Lernstudio zu entsperren.</noscript></form></main><script type="application/json" id="vault-config">{"salt": "5c1cb27831e42160d1b5b5cc722ad6b3", "iterations": 600000, "directory": "Tresor/fed628745c7cfc78b991aab2/", "payload": "Tresor/fed628745c7cfc78b991aab2/lernprogramm-524ec36c7d69.enc"}</script><script>(() => {
+</style></head><body><main id="vault-gate"><form id="vault-form"><h1>K-Learn-Studio</h1><label for="vault-password">Passwort für dein Lernstudio</label><input id="vault-password" type="password" autocomplete="current-password" required><label><input id="vault-remember" type="checkbox" autocomplete="off" aria-describedby="vault-remember-note"> Auf diesem Gerät merken</label><p id="vault-remember-note">Speichert den Schlüssel in diesem Browser oder dieser installierten Web-App. Nur auf persönlichen Geräten aktivieren.</p><button disabled>Lernstudio entsperren</button><p id="vault-status" role="status"></p><button type="button" id="vault-update">Nach Updates suchen</button><noscript>Aktiviere JavaScript, um dein Lernstudio zu entsperren.</noscript></form></main><script type="application/json" id="vault-config">{"salt": "5c1cb27831e42160d1b5b5cc722ad6b3", "iterations": 600000, "directory": "Tresor/fed628745c7cfc78b991aab2/", "payload": "Tresor/fed628745c7cfc78b991aab2/lernprogramm-923fe339cf7c.enc"}</script><script>(() => {
   'use strict';
 
   const config = JSON.parse(document.getElementById('vault-config').textContent);
@@ -45,10 +45,27 @@
   const salt = Uint8Array.from(config.salt.match(/../g), byte => parseInt(byte, 16));
   let sessionKey;
   let pendingPayload;
+  let registrationPromise = null;
 
   const updateReceiptKey = 'hangul-pause:update:' + base.pathname;
   let successNotice;
   let activatingUpdate = false;
+
+  // After an update started from inside the unlocked app, the next page load may reuse the key once,
+  // so nobody has to type the password again. The key stays non-extractable and expires after two minutes.
+  const handoffSuffix = '#update';
+  function storeHandoff() {
+    if (!sessionKey) return Promise.resolve();
+    return deviceKey('readwrite', (store, id) => store.put({ key: sessionKey, time: Date.now() }, id + handoffSuffix)).catch(() => {});
+  }
+
+  function takeHandoff() {
+    return deviceKey('readwrite', (store, id) => {
+      const request = store.get(id + handoffSuffix);
+      store.delete(id + handoffSuffix);
+      return request;
+    }).then(value => value && value.key && Date.now() - value.time < 120000 ? value.key : null).catch(() => null);
+  }
 
   function activateUpdate(worker) {
     if (activatingUpdate) return;
@@ -61,7 +78,7 @@
       }
       location.reload();
     }, { once: true });
-    worker.postMessage({ type: 'SKIP_WAITING' });
+    storeHandoff().finally(() => worker.postMessage({ type: 'SKIP_WAITING' }));
   }
 
   function showUpdateReceipt() {
@@ -142,6 +159,10 @@
     pendingPayload = null;
     window.HangulVault = Object.freeze({
       activateUpdate,
+      async reload() {
+        await storeHandoff();
+        location.reload();
+      },
       async read(logicalPath, { signal } = {}) {
         const path = config.directory + logicalPath + '.enc';
         return decrypt(sessionKey, path, await readCiphertext(path, signal));
@@ -152,6 +173,7 @@
       },
       async lock() {
         await deviceKey('readwrite', (store, id) => store.delete(id));
+        await deviceKey('readwrite', (store, id) => store.delete(id + handoffSuffix)).catch(() => {});
         sessionKey = null;
         location.reload();
       }
@@ -198,6 +220,35 @@
     }
   });
 
+  // A release that the browser already downloaded earlier is switched on before the app starts:
+  // nothing is running yet, so no round can be interrupted.
+  const autoUpdateKey = 'hangul-pause:auto-update:' + base.pathname;
+  function mayAutoUpdate() {
+    if (!navigator.serviceWorker?.controller || sessionKey || activatingUpdate) return false;
+    try {
+      // Guard against a reload loop if a browser refuses to switch versions.
+      const last = Number(sessionStorage.getItem(autoUpdateKey) || 0);
+      if (Date.now() - last < 60000) return false;
+      sessionStorage.setItem(autoUpdateKey, String(Date.now()));
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  async function applyWaitingUpdate() {
+    if (!registrationPromise) return false;
+    const registration = await Promise.race([
+      registrationPromise.catch(() => null),
+      new Promise(resolve => window.setTimeout(() => resolve(null), 1500))
+    ]);
+    if (!registration?.waiting || !mayAutoUpdate()) return false;
+    status.textContent = 'Neue Version wird geladen …';
+    activateUpdate(registration.waiting);
+    // If the switch does not happen, start the current version as usual.
+    return new Promise(resolve => window.setTimeout(() => resolve(false), 5000));
+  }
+
   async function restore() {
     // Set the initial value even if the browser restored form fields after a reload.
     remember.checked = false;
@@ -207,7 +258,9 @@
     }
     submit.disabled = true;
     try {
-      const key = await deviceKey('readonly', (store, id) => store.get(id)).catch(() => null);
+      if (await applyWaitingUpdate()) return;
+      if (activatingUpdate) status.textContent = '';
+      const key = await takeHandoff() || await deviceKey('readonly', (store, id) => store.get(id)).catch(() => null);
       if (key) {
         const html = await readPayload(key);
         startApp(html, key);
@@ -227,7 +280,21 @@
   // The update check is available even before the user enters a password.
   if (window.isSecureContext && navigator.serviceWorker) {
     const registration = navigator.serviceWorker.register(new URL('sw.js', base), { updateViaCache: 'none' });
+    registrationPromise = registration;
     registration.catch(() => {});
+    // A release that finishes downloading while the password screen is still empty is applied at once.
+    registration.then(worker => worker.addEventListener('updatefound', () => {
+      const installing = worker.installing;
+      installing?.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && worker.waiting && !password.value && mayAutoUpdate()) {
+          activateUpdate(worker.waiting);
+        }
+      });
+    })).catch(() => {});
+    // Not every browser looks for a new release on its own when the page opens.
+    registration.then(worker => {
+      if (navigator.serviceWorker.controller && navigator.onLine !== false) return worker.update();
+    }).catch(() => {});
     update.addEventListener('click', async () => {
       update.disabled = true;
       try {

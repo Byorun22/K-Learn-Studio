@@ -1,6 +1,6 @@
 const base = new URL(self.registration.scope);
 const prefix = 'hangul-pause:' + base.pathname + ':';
-const shellCache = prefix + 'app:a65b1e789e902208';
+const shellCache = prefix + 'app:8aac2bfdc26d2a1f';
 const bookCache = prefix + 'vault:fed628745c7cfc78b991aab2';
 const pronCache = prefix + 'pron:afd3a57f423fd80d';
 const audioDir = 'Tresor/stimmen-08e1fc89cf5bf546/';
@@ -10,7 +10,7 @@ const pronFiles = new Set(["browser-pron/ATTRIBUTION.txt", "browser-pron/LICENSE
 const shellFiles = new Set([
   'index.html', 'manifest.webmanifest', 'book-assets.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'Tresor/fed628745c7cfc78b991aab2/lernprogramm-524ec36c7d69.enc'
+  'Tresor/fed628745c7cfc78b991aab2/lernprogramm-923fe339cf7c.enc'
 ]);
 
 self.addEventListener('install', event => event.waitUntil((async () => {
